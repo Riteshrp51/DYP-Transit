@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Book Bus - {{ bus.bus_id }}</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+
+<body class="bg-light">
+    <div class="container mt-5 p-4 rounded shadow bg-white">
+        <h1 class="text-center text-primary mb-4">
+            <i class="fa-solid fa-ticket-alt"></i> Book Bus - {{ bus.bus_id }}
+        </h1>
+
+        <div class="row">
+            <!-- Bus Details -->
+            <div class="col-md-6 mb-4">
+                <h4 class="mb-3"><i class="fa fa-bus"></i> Bus Details</h4>
+                <ul class="list-group">
+                    <li class="list-group-item"><strong>Driver:</strong> {{ bus.driver_name }}</li>
+                    <li class="list-group-item"><strong>From:</strong> {{ bus.from_location }}</li>
+                    <li class="list-group-item"><strong>To:</strong> {{ bus.to_location }}</li>
+                    <li class="list-group-item"><strong>Capacity:</strong> {{ bus.capacity }}</li>
+                    <li class="list-group-item"><strong>Routes:</strong> {{ bus.routes | join(', ') }}</li>
+                </ul>
+            </div>
+
+            <!-- Booking Form -->
+            <div class="col-md-6">
+                <form method="POST" action="{{ url_for('book_bus', bus_id=bus.bus_id) }}"
+                    class="p-3 border rounded shadow-sm">
+
+                    <!-- ✅ ADVANCED PICKUP ROUTE DROPDOWN (Opens while entering) -->
+                    <div class="form-group mb-3">
+                        <label class="form-label"><strong>Select Your Pickup Route:</strong></label>
+
+                        <div class="dropdown w-100">
+                            <!-- Input Field that triggers dropdown -->
+                            <input
+                                class="form-control"
+                                type="text"
+                                id="pickupRouteInput"
+                                placeholder="Start typing or click to select pickup route"
+                                autocomplete="off"
+                                data-bs-toggle="dropdown"
+                                aria-expanded="false"
+                                required
+                            >
+
+                            <!-- Dropdown Menu -->
+                            <ul class="dropdown-menu w-100 shadow" aria-labelledby="pickupRouteInput">
+                                {% for r in bus.routes %}
+                                <li>
+                                    <a class="dropdown-item route-option" href="#" data-value="{{ r }}">
+                                        <div class="d-flex align-items-center gap-2">
+                                            <div class="badge bg-primary rounded-pill">{{ loop.index }}</div>
+                                            <span>{{ r }}</span>
+
+                                            {% if not loop.last %}
+                                            <i class="fa fa-arrow-right text-secondary ms-auto"></i>
+                                            {% endif %}
+                                        </div>
+                                    </a>
+                                </li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+
+                        <!-- Hidden Input for Form -->
+                        <input type="hidden" name="pickup_route" id="pickup_route" required>
+                    </div>
+
+
+                    <div class="d-flex gap-2 mt-3">
+                        <button type="submit" class="btn btn-primary flex-grow-1">
+                            <i class="fa fa-ticket-alt"></i> Confirm Booking
+                        </button>
+                        <a href="{{ url_for('student_dashboard') }}" class="btn btn-secondary">
+                            <i class="fa fa-arrow-left"></i> Back
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ✅ Success Modal -->
+    {% with messages = get_flashed_messages() %}
+    {% if messages %}
+    <div class="modal fade" id="successModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title">
+                        <i class="fa-solid fa-circle-check"></i> Booking Successful
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+                    {% for message in messages %}
+                    {{ message }}
+                    {% endfor %}
+                </div>
+
+                <div class="modal-footer">
+                    <a href="{{ url_for('student_dashboard') }}" class="btn btn-success">OK</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- ✅ Advanced Dropdown Selection Script -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const hiddenInput = document.getElementById("pickup_route");
+            const inputField = document.getElementById("pickupRouteInput");
+
+            // Open dropdown on focus or input
+            inputField.addEventListener("focus", function () {
+                const dropdown = bootstrap.Dropdown.getOrCreateInstance(inputField);
+                dropdown.show();
+            });
+
+            inputField.addEventListener("input", function () {
+                const dropdown = bootstrap.Dropdown.getOrCreateInstance(inputField);
+                dropdown.show();
+            });
+
+            document.querySelectorAll(".route-option").forEach(option => {
+                option.addEventListener("click", function (e) {
+                    e.preventDefault();
+
+                    const value = this.getAttribute("data-value");
+
+                    hiddenInput.value = value;
+                    inputField.value = value;
+
+                    const dropdown = bootstrap.Dropdown.getOrCreateInstance(inputField);
+                    dropdown.hide();
+                });
+            });
+        });
+    </script>
+
+    <!-- ✅ Auto show modal -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            var modalEl = document.getElementById('successModal');
+            if (modalEl) {
+                var modal = new bootstrap.Modal(modalEl);
+                modal.show();
+
+                setTimeout(() => modal.hide(), 3000);
+            }
+        });
+    </script>
+
+</body>
+
+</html>

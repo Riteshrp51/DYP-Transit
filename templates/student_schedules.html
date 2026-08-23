@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Schedules - Campus Bus Portal</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
+    <!-- Font Awesome CDN -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Header with bus icon -->
+    <header class="portal-header">
+        <h1><i class="fa-solid fa-bus"></i> Campus Bus Portal</h1>
+    </header>
+
+    {% include 'student_navbar.html' %}
+
+    <div class="dashboard">
+        <h2>Bus Schedules</h2>
+        <div class="bus-cards">
+            {% for s in schedules %}
+            <div class="bus-card">
+                <h3>Bus ID: {{ s['bus_id'] }}</h3>
+                <div>Route: {{ s['route'] }}</div>
+                <div>Departure: {{ s['departure'] }}</div>
+                <div>Arrival: {{ s['arrival'] }}</div>
+                <div class="days">
+                    Days: {% for day in s['days'] %}
+                    <span class="day-badge">{{ day }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+            {% else %}
+            <p>No schedules available.</p>
+            {% endfor %}
+        </div>
+    </div>
+</body>
+</html>

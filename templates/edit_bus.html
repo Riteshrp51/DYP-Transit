@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Edit Bus</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
+</head>
+<body>
+    <header class="portal-header">
+        <h1>Edit Bus</h1>
+    </header>
+
+    <nav class="portal-nav">
+        <a href="{{ url_for('dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('add_bus') }}">Add Bus</a>
+        <a href="{{ url_for('logout') }}">Logout</a>
+    </nav>
+
+    <div class="form-container">
+        <form method="POST" enctype="multipart/form-data">
+            <label>Bus ID:</label>
+            <input type="text" name="bus_id" value="{{ bus['bus_id'] }}" readonly>
+
+            <label>Driver Name:</label>
+            <input type="text" name="driver_name" value="{{ bus['driver_name'] }}" required>
+
+            <label>Capacity:</label>
+            <input type="number" name="capacity" value="{{ bus['capacity'] }}" required>
+
+            <label>From Location:</label>
+            <input type="text" name="from_location" value="{{ bus['from'] }}" required>
+
+            <label>To Location:</label>
+            <input type="text" name="to_location" value="{{ bus['to'] }}" required>
+
+            <label>Routes *</label>
+            {% for route in bus['routes'] %}
+            <input type="text" name="routes" value="{{ route }}" />
+            {% endfor %}
+            <input type="text" name="routes" placeholder="Add new route" />
+
+            <label>Bus Image:</label>
+            <input type="file" name="bus_image" accept="image/*">
+            <br>
+            <img src="{{ url_for('static', filename=bus['image']) }}" alt="Bus Image" style="width:200px;margin-top:10px;border-radius:10px;">
+
+            <button type="submit">Update Bus</button>
+            <a href="{{ url_for('dashboard') }}" class="cancel-btn">Cancel</a>
+        </form>
+    </div>
+</body>
+</html>

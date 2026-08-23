@@ -1,0 +1,190 @@
+<!-- templates/schedules.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Manage Schedules</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+    <style>
+        body { font-family: Arial, sans-serif; background: #f5f6fb; color: #222; }
+        .schedule-container { padding: 30px; max-width: 1100px; margin: auto; }
+        .schedule-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:25px; }
+        .add-schedule-btn { padding:10px 16px; background-color:#0f0f2d; color:white; border:none; border-radius:8px; cursor:pointer; }
+        .schedule-card { background:#fff; padding:20px; border-radius:12px; box-shadow:0 4px 16px rgba(0,0,0,0.08); }
+        .schedule-table { width:100%; border-collapse:collapse; margin-top:15px; }
+        .schedule-table th, .schedule-table td { border-bottom:1px solid #ddd; padding:12px; text-align:left; }
+        .day-badge { display:inline-block; background:#0f0f2d; color:#fff; font-size:0.8rem; padding:3px 8px; border-radius:6px; margin-right:4px; }
+        .modal { display:none; position:fixed; z-index:1000; left:0; top:0; width:100%; height:100%; background:rgba(0,0,0,0.4); backdrop-filter: blur(4px); }
+        .modal-content { background:#fff; margin:5% auto; padding:25px; border-radius:12px; width:90%; max-width:600px; box-shadow:0 4px 46px rgba(0,0,0,0.15); }
+        .modal-buttons { display:flex; justify-content:flex-end; gap:12px; margin-top:12px; }
+        .btn { padding:10px 18px; border-radius:8px; font-weight:600; cursor:pointer; border:none; }
+        .btn-submit { background:#0f0f2d; color:white; }
+        .btn-cancel { background:#eee; color:#333; }
+        .flash { padding:10px; background:#e8f6e8; border:1px solid #cfe8cf; margin-bottom:12px; border-radius:6px; }
+    </style>
+</head>
+<body>
+<header class="portal-header">
+    <h1><i class="fa-solid fa-bus"></i> Campus Bus Portal</h1>
+</header>
+
+<nav class="portal-nav">
+    <a href="{{ url_for('dashboard') }}">Overview</a>
+    <a href="{{ url_for('add_bus') }}">Add Bus</a>
+    <a href="{{ url_for('manage_schedules') }}" class="active">Schedules</a>
+    <a href="{{ url_for('notifications') }}">Notifications</a>
+    <a href="{{ url_for('admin_bookings') }}">Bookings</a>
+    <a href="{{ url_for('logout') }}" class="logout-link">Logout</a>
+</nav>
+
+  <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    {% for category, message in messages %}
+    <div class="alert alert-info alert-dismissible fade show">
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        {{ message }}
+    </div>
+    {% endfor %}
+    {% endif %}
+    {% endwith %}
+    
+<div class="schedule-container" id="main-content">
+    <div class="schedule-header">
+        <div>
+            <h2>Manage Schedules</h2>
+        </div>
+        <button class="add-schedule-btn" id="openModalBtn">
+            <i class="fas fa-plus"></i> Add Schedule
+        </button>
+    </div>
+
+    <div class="schedule-card">
+        {% with messages = get_flashed_messages() %}
+          {% if messages %}
+            <div class="alert alert-info alert-dismissible fade show">
+              <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+              {% for m in messages %}
+                <div>{{ m }}</div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
+
+        <h3>All Schedules</h3>
+
+        <table class="schedule-table">
+            <thead>
+                <tr>
+                    <th>Bus ID</th>
+                    <th>Route</th>
+                    <th>Departure</th>
+                    <th>Arrival</th>
+                    <th>Days</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if schedules %}
+                  {% for s in schedules %}
+                    <tr>
+                        <td>{{ s.bus_id }}</td>
+                        <td>{{ s.route }}</td>
+                        <td>{{ s.departure }}</td>
+                        <td>{{ s.arrival }}</td>
+                        <td>
+                            {% for d in s.days %}
+                                <span class="day-badge">{{ d }}</span>
+                            {% endfor %}
+                        </td>
+                    </tr>
+                  {% endfor %}
+                {% else %}
+                  <tr>
+                    <td colspan="5" style="text-align:center; color:#666;">No schedules found</td>
+                  </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Modal -->
+<div id="addScheduleModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">Add New Schedule</div>
+        <form id="addScheduleForm" method="POST" action="{{ url_for('add_schedule') }}">
+            <div class="form-row" style="display:flex; gap:12px; margin-bottom:12px;">
+                <div style="flex:1;">
+                    <label for="bus_id">Select Bus</label>
+                    <select id="bus_id" name="bus_id" required style="width:100%; padding:8px;">
+                        <option value="" disabled selected>Select a bus</option>
+                        {% for bus in buses %}
+                          <option value="{{ bus.bus_id }}">{{ bus.bus_id }}{% if bus.driver_name %} - {{ bus.driver_name }}{% endif %}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div style="flex:1;">
+                    <label for="route">Route</label>
+                    <input type="text" id="route" name="route" placeholder="e.g., Main Campus to North Campus" required style="width:100%; padding:8px;" />
+                </div>
+            </div>
+
+            <div class="form-row" style="display:flex; gap:12px; margin-bottom:12px;">
+                <div style="flex:1;">
+                    <label for="departure">Departure Time</label>
+                    <input type="time" id="departure" name="departure" required style="width:100%; padding:8px;" />
+                </div>
+                <div style="flex:1;">
+                    <label for="arrival">Arrival Time</label>
+                    <input type="time" id="arrival" name="arrival" required style="width:100%; padding:8px;" />
+                </div>
+            </div>
+
+            <div>
+                <label>Operating Days</label>
+                <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                    <label><input type="checkbox" name="days" value="Mon" /> Mon</label>
+                    <label><input type="checkbox" name="days" value="Tue" /> Tue</label>
+                    <label><input type="checkbox" name="days" value="Wed" /> Wed</label>
+                    <label><input type="checkbox" name="days" value="Thu" /> Thu</label>
+                    <label><input type="checkbox" name="days" value="Fri" /> Fri</label>
+                    <label><input type="checkbox" name="days" value="Sat" /> Sat</label>
+                    <label><input type="checkbox" name="days" value="Sun" /> Sun</label>
+                </div>
+            </div>
+
+            <div class="modal-buttons">
+                <button type="submit" class="btn btn-submit">Add Schedule</button>
+                <button type="button" class="btn btn-cancel" id="closeModalBtn">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    const modal = document.getElementById('addScheduleModal');
+    const openModalBtn = document.getElementById('openModalBtn');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+    const mainContent = document.getElementById('main-content');
+
+    openModalBtn.onclick = function() {
+        modal.style.display = 'block';
+        mainContent.style.filter = 'blur(4px)';
+    };
+    closeModalBtn.onclick = function() {
+        modal.style.display = 'none';
+        mainContent.style.filter = 'none';
+    };
+    window.onclick = function(event) {
+        if (event.target === modal) {
+            modal.style.display = 'none';
+            mainContent.style.filter = 'none';
+        }
+    };
+</script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

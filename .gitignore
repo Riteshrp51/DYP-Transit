@@ -1,0 +1,26 @@
+# Virtual Environment
+venv/
+env/
+.venv/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Environment Variables
+.env
+
+# Text Data Files (excluding requirements.txt)
+*.txt
+!requirements.txt
+
+# JSON Data Files
+*.json
+
+# Sensitive Data
+student.csv
+
+# IDEs and Editors
+.vscode/
+.idea/
+*.swp

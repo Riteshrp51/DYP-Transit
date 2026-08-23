@@ -1,0 +1,8 @@
+    <!-- Navigation centered -->
+    <nav class="portal-nav">
+        <a href="{{ url_for('student_overview') }}" {% if active == 'overview' %}class="active"{% endif %}>Overview</a>
+        <a href="{{ url_for('student_bookings') }}" {% if active == 'bookings' %}class="active"{% endif %}>My Bookings</a>
+        <a href="{{ url_for('student_schedules') }}" {% if active == 'schedules' %}class="active"{% endif %}>Schedules</a>
+        <a href="{{ url_for('student_notifications') }}" {% if active == 'notifications' %}class="active"{% endif %}>Notifications</a>
+        <a href="{{ url_for('logout') }}" class="logout-link">Logout</a>
+    </nav>

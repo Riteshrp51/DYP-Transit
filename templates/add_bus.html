@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Add Bus</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
+    <!-- Font Awesome CDN -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Header with bus icon -->
+  <header class="portal-header">
+      <h1><i class="fa-solid fa-bus"></i> <span class="typewriter">Campus Bus Portal</span></h1>
+  </header>
+
+    <!-- Navigation centered -->
+    <nav class="portal-nav">
+        <a href="{{ url_for('dashboard') }}">Overview</a>
+        <a href="#" class="active">Add Bus</a>
+        <a href="{{ url_for('manage_schedules') }}">Schedules</a>
+        <a href="{{ url_for('notifications') }}">Notifications</a>
+        <a href="{{ url_for('admin_bookings') }}">Bookings</a>
+        <a href="{{ url_for('logout') }}" class="logout-link">Logout</a>
+    </nav>
+    
+
+    <form method="post" enctype="multipart/form-data" class="form-container">
+        <label for="bus_id">Bus ID *</label>
+        <input type="text" id="bus_id" name="bus_id" placeholder="e.g., BUS-001" required />
+
+        <label for="driver_name">Driver Name *</label>
+        <input type="text" id="driver_name" name="driver_name" placeholder="e.g., John Doe" required />
+
+        <label for="capacity">Capacity *</label>
+        <input type="number" id="capacity" name="capacity" placeholder="e.g., 40" required />
+
+        <label for="from_location">From *</label>
+        <input type="text" id="from_location" name="from_location" placeholder="e.g., Main Campus" required />
+
+        <label for="to_location">To *</label>
+        <input type="text" id="to_location" name="to_location" placeholder="e.g., North Campus" required />
+
+        <label for="bus_image">Bus Image *</label>
+        <input type="file" id="bus_image" name="bus_image" accept="image/*" required onchange="handleImagePreview(event)" />
+        <div class="bus-image-preview">
+            <img id="preview-img" src="#" alt="No image uploaded" style="display:none;" />
+        </div>
+
+        <!-- Dynamic Routes Section -->
+        <label>Routes *</label>
+        <div id="routes-container"></div>
+        <input type="text" id="route-input" placeholder="Enter route stop" />
+        <button type="button" onclick="addRoute()">Add Route</button>
+
+        <!-- Hidden field to store routes for backend -->
+        <input type="hidden" id="routes-hidden" name="routes" />
+
+        <button type="submit" onclick="prepareRoutes()">Add Bus</button>
+    </form>
+
+    <script>
+        let routes = [];
+
+        function handleImagePreview(event) {
+            const file = event.target.files[0];
+            const previewImg = document.getElementById('preview-img');
+            if (!file) {
+                previewImg.style.display = 'none';
+                previewImg.src = '#';
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                previewImg.src = e.target.result;
+                previewImg.style.display = 'block';
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function addRoute() {
+            const input = document.getElementById('route-input');
+            const value = input.value.trim();
+            if (value) {
+                routes.push(value);
+                updateRoutesDisplay();
+                input.value = '';
+            }
+        }
+
+        function updateRoutesDisplay() {
+            const container = document.getElementById('routes-container');
+            container.innerHTML = routes.join(" → ");
+        }
+
+        function prepareRoutes() {
+            document.getElementById('routes-hidden').value = JSON.stringify(routes);
+        }
+    </script>
+</body>
+</html>

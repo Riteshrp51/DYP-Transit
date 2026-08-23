@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>My Bookings - Campus Bus Portal</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
+    <!-- Font Awesome CDN -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Header -->
+    <header class="portal-header">
+        <h1><i class="fa-solid fa-bus"></i> Campus Bus Portal</h1>
+    </header>
+
+    {% include 'student_navbar.html' %}
+
+    <div class="dashboard">
+        <h2><i class="fa-solid fa-ticket"></i> My Bookings</h2>
+
+        <!-- Flash message for delete confirmation -->
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                <div class="alert alert-success" style="background:#d4edda; color:#155724; padding:10px; border-radius:5px; margin-bottom:15px;">
+                    {% for message in messages %}
+                        {{ message }}
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <div class="bus-cards">
+            {% for booking in bookings %}
+            <div class="bus-card">
+                <h3>Bus ID: {{ booking['bus_id'] }}</h3>
+                <div><strong>From:</strong> {{ booking['from_place'] }}</div>
+                <div><strong>To:</strong> {{ booking['to_place'] }}</div>
+                <div><strong>Pickup Route:</strong> {{ booking['pickup_route'] }}</div>
+                <div><strong>Booking Date:</strong> {{ booking['date'] }}</div>
+                <div><strong>Status:</strong> <span class="status-{{ booking['status'] }}">{{ booking['status'].title() }}</span></div>
+                <hr>
+                <div><strong>Roll No:</strong> {{ booking['roll_no'] }}</div>
+                <div><strong>Year:</strong> {{ booking['year'] }}</div>
+                <div><strong>Department:</strong> {{ booking['department'] }}</div>
+
+                <!-- Delete Booking Button -->
+                <form method="POST" action="{{ url_for('delete_booking', booking_id=booking['id']) }}" onsubmit="return confirm('Are you sure you want to delete this booking?');" style="margin-top:10px;">
+                    <button type="submit" class="btn btn-danger btn-sm" style="background-color:#dc3545; border:none; color:white; padding:5px 10px; border-radius:4px; cursor:pointer;">
+                        <i class="fa fa-trash"></i> Delete Booking
+                    </button>
+                </form>
+            </div>
+            {% else %}
+            <p>No bookings yet.</p>
+            {% endfor %}
+        </div>
+    </div>
+</body>
+</html>

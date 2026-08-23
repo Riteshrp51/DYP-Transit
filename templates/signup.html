@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Signup - Bus Campus</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+
+    <style>
+        /* ✅ Reduce card size and padding */
+        .signup-card {
+            padding: 15px !important;
+        }
+        .signup-card .card-header {
+            padding: 10px !important;
+        }
+        .signup-card .form-control,
+        .signup-card .form-select {
+            padding: 6px 10px !important;
+            font-size: 0.9rem;
+        }
+        .signup-card label {
+            font-size: 0.9rem;
+        }
+        .signup-card button,
+        .signup-card a.btn {
+            padding: 8px !important;
+            font-size: 0.9rem !important;
+        }
+    </style>
+
+</head>
+<body class="login-bg">
+    <div class="container">
+        <div class="row justify-content-center mt-5">
+            <div class="col-md-5">   <!-- ✅ Reduced width -->
+                <div class="card shadow signup-card">
+                    <div class="card-header bg-success text-white text-center">
+                        <h5 class="m-0">Sign Up for Bus Campus</h5> <!-- ✅ Smaller heading -->
+                    </div>
+
+                    <div class="card-body">
+                        {% with messages = get_flashed_messages() %}
+                            {% if messages %}
+                                {% for message in messages %}
+                                    <div class="alert alert-info alert-dismissible fade show py-2">
+                                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                                        <small>{{ message }}</small>
+                                    </div>
+                                {% endfor %}
+                            {% endif %}
+                        {% endwith %}
+
+                        <form method="POST">
+
+                            <div class="mb-2">
+                                <label class="form-label">Username</label>
+                                <input type="text" class="form-control" name="username" required>
+                            </div>
+
+                            <div class="mb-2">
+                                <label class="form-label">Email</label>
+                                <input type="email" class="form-control" name="email" required>
+                            </div>
+
+                            <div class="mb-2">
+                                <label class="form-label">Roll No</label>
+                                <input type="text" class="form-control" name="roll_no" required>
+                            </div>
+
+                            <div class="mb-2">
+                                <label class="form-label">Department</label>
+                                <input type="text" class="form-control" name="department" required>
+                            </div>
+
+                            <div class="mb-2">
+                                <label class="form-label">Year</label>
+                                <select class="form-select" name="year" required>
+                                    <option value="">Select Year</option>
+                                    <option value="FE">First Year (FY)</option>
+                                    <option value="SE">Second Year (SY)</option>
+                                    <option value="TE">Third Year (TY)</option>
+                                    <option value="BE">Last Year (LY)</option>
+                                </select>
+                            </div>
+
+                            <div class="mb-2">
+                                <label class="form-label">Password</label>
+                                <input type="password" class="form-control" name="password" required>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Confirm Password</label>
+                                <input type="password" class="form-control" name="confirm_password" required>
+                            </div>
+
+                            <!-- ✅ Buttons always visible -->
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn btn-success">Sign Up</button>
+
+                                <!-- ✅ The Sign In button you couldn't see earlier -->
+                                <a href="{{ url_for('login') }}" class="btn btn-outline-secondary">
+                                    Already have an account? Sign In
+                                </a>
+                            </div>
+                        </form>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
